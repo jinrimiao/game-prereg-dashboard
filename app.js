@@ -1,7 +1,7 @@
 'use strict';
-const labels = {pre_registration:'预约中',pre_order:'预约中',released:'已上线',unknown:'待核实'};
+const labels = {pre_registration:'预约中',pre_order:'预约中',released:'已上线',unknown:'待核实',chart_discovered:'榜单发现（待核实）'};
 const platformNames = {googleplay:'Google Play',appstore:'App Store',cross:'已确认跨平台'};
-const group = s => ['pre_registration','pre_order'].includes(s) ? 'prereg' : s === 'released' ? 'released' : 'unknown';
+const group = s => ['pre_registration','pre_order'].includes(s) ? 'prereg' : s === 'released' ? 'released' : s === 'chart_discovered' ? 'chart' : 'unknown';
 const el = (tag, text, cls) => { const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n; };
 function safeImage(value) {
   try { const u=new URL(value); return u.protocol==='https:' && !u.username && !u.password && !u.port && !u.search && !u.hash && !value.includes('?') && !value.includes('#') && /^(play-lh\.googleusercontent\.com|lh3\.googleusercontent\.com|is\d+-ssl\.mzstatic\.com)$/.test(u.hostname) && /^\/[A-Za-z0-9_./=+~-]+$/.test(u.pathname) && !/token|secret|credential|private_key/i.test(u.pathname) ? value : ''; } catch { return ''; }
@@ -21,6 +21,7 @@ function release(g) {
 }
 function storeDetail(g) {
   const box=el('section');box.append(el('h4',platformNames[g.platform]));
+  if(g.status==='chart_discovered')box.append(el('p','官方游戏榜观察，不代表预约、上线或覆盖已确认。'));
   if(!g.regions.length)box.append(el('p','暂无已确认地区证据'));
   for(const r of g.regions){const region=el('div',undefined,'region');region.append(el('h4',`${r.market} · ${labels[r.status]||'待核实'}`),el('p',`首次发现：${r.first_preregistration_observed||'待核实'}`),el('p',`上线监测确认：${r.release_confirmed||'待核实'}`));box.append(region);}
   const link=el('a','打开官方商店 ↗','store-link');link.target='_blank';link.rel='noopener noreferrer';
@@ -32,7 +33,7 @@ function card(item) {
   const top=el('div',undefined,'card-top'),icons=el('div',undefined,'icons');for(const game of games)icons.append(image(game.icon,`${platformNames[game.platform]} ${game.name||'游戏'} ICON`,'icon'));
   const heading=el('div');heading.append(el('p',platformNames[item.platform],'platform'),el('h3',g.name||'名称待补充'));if(games.length===2)heading.append(el('div',games[1].name||'名称待补充','subname'));top.append(icons,heading);article.append(top);
   const body=el('div',undefined,'card-body'),badges=el('div',undefined,'badges');for(const game of games)badges.append(el('span',`${games.length===2?platformNames[game.platform]+' · ':''}${labels[game.status]||'待核实'}`,'badge '+group(game.status)));body.append(badges);
-  body.append(row(games.length===2?'共同地区':'覆盖地区',(item.regions||g.regions.map(r=>r.market)).join(' / ')||'暂无已确认地区'));
+  body.append(row(games.length===2?'共同地区':g.status==='chart_discovered'?'榜单发现地区':'覆盖地区',(item.regions||g.regions.map(r=>r.market)).join(' / ')||'暂无已确认地区'));
   const tags=el('div',undefined,'badges game-tags');
   for(const tag of new Set(games.flatMap(game=>game.tags||[])))tags.append(el('span',tag,'badge'));
   if(tags.children.length)body.append(tags);
