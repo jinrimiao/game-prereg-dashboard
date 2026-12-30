@@ -21,7 +21,7 @@ function release(g) {
 }
 function storeDetail(g) {
   const box=el('section');box.append(el('h4',platformNames[g.platform]));
-  if(g.status==='chart_discovered')box.append(el('p','官方游戏榜观察，不代表预约、上线或覆盖已确认。'));
+  if(g.status==='chart_discovered')box.append(el('p','官方榜单游戏观察，不代表预约、上线或覆盖已确认。'));
   if(!g.regions.length)box.append(el('p','暂无已确认地区证据'));
   for(const r of g.regions){const region=el('div',undefined,'region');region.append(el('h4',`${r.market} · ${labels[r.status]||'待核实'}`),el('p',`首次发现：${r.first_preregistration_observed||'待核实'}`),el('p',`上线监测确认：${r.release_confirmed||'待核实'}`));box.append(region);}
   const link=el('a','打开官方商店 ↗','store-link');link.target='_blank';link.rel='noopener noreferrer';
